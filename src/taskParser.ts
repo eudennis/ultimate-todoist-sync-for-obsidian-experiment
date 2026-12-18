@@ -1040,30 +1040,33 @@ export class TaskParser {
 	}
 
 	addTodoistLink(line_text: string, todoistLink: string): string {
-		// const regex = new RegExp(`${keywords.TODOIST_TAG}`, "g");
+		if (this.hasTodoistLink(line_text)) {
+			return line_text;
+		}
 
 		// Looks for #todoist to identify where to put the link.
 		// TODO let the user choose which tag to use
 		const regex = new RegExp(this.keywords_function("TODOIST_TAG"), "g");
 
-		const date_regex =
-			/(?:🗓️|📅|📆|🗓|@)\s\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/;
-		const grab_regex_date = new RegExp(date_regex, "g");
+		// Match the first Obsidian Tasks date or priority signifier (due, scheduled,
+		// start, created, done, cancelled dates with optional space, or priority
+		// emojis). Using a date suffix for ⏳ avoids matching duration tokens like ⏳30min.
+		const tasks_signifier_regex =
+			/(?:(?:🗓️|📅|📆|🗓|@|⏳|🛫|➕|✅|❌)\s?\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b|🔺|⏫|🔼|🔽|⏬)/;
 		if (
-			date_regex.test(line_text) &&
 			this.plugin.settings.changeDateOrder &&
-			!this.plugin.taskParser?.hasTodoistLink
+			tasks_signifier_regex.test(line_text)
 		) {
-			// TODO check if already has a link, to prevent from adding multiple links
-			return line_text.replace(grab_regex_date, `${todoistLink} $&`);
+			// Replace only the first match so lines with multiple signifiers
+			// (e.g. scheduled + due) get a single tid comment before all of them.
+			return line_text.replace(tasks_signifier_regex, `${todoistLink} $&`);
 		}
-		// TODO check if already has a link, to prevent from adding multiple links
 		return line_text.replace(regex, ` $& ${todoistLink}`);
 	}
 
 	hasTodoistLink(line_text: string) {
 		const regex_has_todoist_link = new RegExp(
-			/tid:: \[\d+\]\((?:https:\/\/app.todoist.com\/app\/task\/\d+|todoist:\/\/task\?id=\d+)\)/,
+			/tid:: \[[a-zA-Z0-9]+\]\((?:https:\/\/app.todoist.com\/app\/task\/[a-zA-Z0-9]+|todoist:\/\/task\?id=[a-zA-Z0-9]+)\)/,
 		);
 		return regex_has_todoist_link.test(line_text);
 	}
