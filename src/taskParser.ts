@@ -1061,7 +1061,10 @@ export class TaskParser {
 			// (e.g. scheduled + due) get a single tid comment before all of them.
 			return line_text.replace(tasks_signifier_regex, `${todoistLink} $&`);
 		}
-		return line_text.replace(regex, ` $& ${todoistLink}`);
+		return line_text.replace(regex, (match, offset: number) => {
+			const needsLeadingSpace = offset > 0 && !/\s/.test(line_text[offset - 1]);
+			return `${needsLeadingSpace ? " " : ""}${match} ${todoistLink}`;
+		});
 	}
 
 	hasTodoistLink(line_text: string) {

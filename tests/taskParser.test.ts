@@ -464,7 +464,17 @@ describe("TaskParser", () => {
 			const parser = makeParser({ changeDateOrder: false });
 			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
 			expect(parser.addTodoistLink("- [ ] Task 📅 2027-05-15 #tdsync", link)).toBe(
-				`- [ ] Task 📅 2027-05-15  #tdsync ${link}`,
+				`- [ ] Task 📅 2027-05-15 #tdsync ${link}`,
+			);
+		});
+		it("addTodoistLink does not create a double space when sync tag already has a leading space", () => {
+			const parser = makeParser({ changeDateOrder: false });
+			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
+			expect(parser.addTodoistLink("- [ ] Task #tdsync", link)).toBe(
+				`- [ ] Task #tdsync ${link}`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task#tdsync", link)).toBe(
+				`- [ ] Task #tdsync ${link}`,
 			);
 		});
 		it("addTodoistLink places tid before due date when changeDateOrder is enabled", () => {
@@ -516,7 +526,7 @@ describe("TaskParser", () => {
 				parser.addTodoistLink("- [ ] Task ⏳30min 📅 2027-04-15 #tdsync", link),
 			).toBe(`- [ ] Task ⏳30min ${link} 📅 2027-04-15 #tdsync`);
 			expect(parser.addTodoistLink("- [ ] Task ⏳30min #tdsync", link)).toBe(
-				`- [ ] Task ⏳30min  #tdsync ${link}`,
+				`- [ ] Task ⏳30min #tdsync ${link}`,
 			);
 		});
 		it("addTodoistLink leaves lines that already have a tid link unchanged", () => {
