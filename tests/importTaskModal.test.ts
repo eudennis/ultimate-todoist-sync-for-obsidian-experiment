@@ -121,5 +121,32 @@ describe("ImportTaskFromTodoistModal", () => {
 			expect(line).toContain(`todoist://task?id=${id}`);
 			expect(line).not.toContain("https://app.todoist.com");
 		});
+		it("places due date after tid comment with a space when changeDateOrder is enabled", () => {
+			const id = taskFixtures.taskWithDateOnly.id;
+			const line = makeModal({ changeDateOrder: true }).formatTaskLine(
+				taskFixtures.taskWithDateOnly,
+			);
+			expect(line).toBe(
+				`- [ ] Doctor appointment #tdsync %%[tid:: [${id}](https://app.todoist.com/app/task/${id})]%% 📅 2025-06-20`,
+			);
+		});
+		it("keeps time, priority, labels, sync tag and tid before due date when changeDateOrder is enabled", () => {
+			const id = taskFixtures.taskWithDue.id;
+			const line = makeModal({ changeDateOrder: true }).formatTaskLine(
+				taskFixtures.taskWithDue,
+			);
+			expect(line).toBe(
+				`- [ ] Submit report ⏰14:00 !!2 #work #tdsync %%[tid:: [${id}](https://app.todoist.com/app/task/${id})]%% 📅 2025-06-15`,
+			);
+		});
+		it("does not add trailing whitespace for undated tasks when changeDateOrder is enabled", () => {
+			const id = taskFixtures.simpleTask.id;
+			const line = makeModal({ changeDateOrder: true }).formatTaskLine(
+				taskFixtures.simpleTask,
+			);
+			expect(line).toBe(
+				`- [ ] Buy groceries #tdsync %%[tid:: [${id}](https://app.todoist.com/app/task/${id})]%%`,
+			);
+		});
 	});
 });

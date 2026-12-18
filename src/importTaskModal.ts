@@ -192,12 +192,19 @@ export class ImportTaskFromTodoistModal extends Modal {
 			: `https://app.todoist.com/app/task/${taskId}`;
 
 		let line = `- [ ] ${content}`;
+		let datePart = "";
 
 		if (due?.date) {
 			// Todoist REST API v1 puts the full datetime into due.date (e.g. "2026-05-31T19:00:00Z")
 			// when a time is set; due.datetime is a v2-era field that may not be present.
 			const dateOnly = due.date.split("T")[0];
-			line += ` 📅${dateOnly}`;
+			if (this.plugin.settings.changeDateOrder) {
+				// Place due date after %%[tid::...]%% with a space so Obsidian Tasks'
+				// suffix-peeling parser recognizes it.
+				datePart = ` 📅 ${dateOnly}`;
+			} else {
+				line += ` 📅${dateOnly}`;
+			}
 
 			const datetimeStr = due.datetime ?? (due.date.includes("T") ? due.date : undefined);
 			if (datetimeStr) {
@@ -214,7 +221,7 @@ export class ImportTaskFromTodoistModal extends Modal {
 			line += ` ${labels.map((l) => `#${l}`).join(" ")}`;
 		}
 
-		line += ` ${syncTag} %%[tid:: [${taskId}](${taskUrl})]%%`;
+		line += ` ${syncTag} %%[tid:: [${taskId}](${taskUrl})]%%${datePart}`;
 
 		return line;
 	}

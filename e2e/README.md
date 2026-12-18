@@ -150,7 +150,6 @@ Known gaps found while writing the suite (🟡 in reports):
 | Due date without time defaults to 08:00 | README claims it; the plugin sends only `due_date`, so Todoist creates an all-day task |
 | Task created in Todoist appears in the vault | Todoist→Obsidian only updates tasks the vault already tracks |
 | Changing the interval in settings takes effect without restart | `setInterval` is registered once in `onload` |
-| Obsidian Tasks integration reorders tid before date | `addTodoistLink` checks `!this.plugin.taskParser?.hasTodoistLink` (a function reference, always truthy), so the branch never runs |
 | Ticking a checkbox completes the task immediately (without a sync) | `checkboxEventHandler` matches ids with `/\[tid:: (\d+)\]/`, which can't match the `[tid:: [id](url)]` format or alphanumeric v1 ids; the change only reaches Todoist on the next sync |
 | Keyboard deletion works in the session the plugin was enabled | the keyup/click listeners are registered on `activeDocument` at load; when the plugin loads while the Settings window is active (first launch after trusting the vault, and very likely when enabling it from Settings → Community plugins), they bind to the Settings window until Obsidian restarts |
 

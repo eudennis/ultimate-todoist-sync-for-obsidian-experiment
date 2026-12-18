@@ -93,7 +93,6 @@ test.describe("Suite 7 — Documented features not in the original matrix", () =
 		test.use({ pluginSettings: { experimentalFeatures: true, changeDateOrder: true } });
 
 		test("tid link is placed before the due date for Obsidian Tasks compatibility", async ({ obsidian, sandbox }) => {
-			test.fail(true, "addTodoistLink tests `!this.plugin.taskParser?.hasTodoistLink` (a function reference, always truthy), so the reorder branch never runs");
 			const content = `${sandbox.tok} tasks plugin order`;
 			const date = isoDate(15);
 			const id = await createTaskFromObsidian(obsidian, NOTE, taskLine(content, `📅 ${date}`), content);

@@ -449,14 +449,92 @@ describe("TaskParser", () => {
 				"[note.md](obsidian://open?vault=TestVault&file=note.md)",
 			);
 		});
-		it("hasTodoistLink matches a numeric-id tid link only", () => {
+		it("hasTodoistLink matches numeric and alphanumeric tid links and app URIs", () => {
 			const parser = makeParser();
 			expect(
 				parser.hasTodoistLink(
 					"x %%[tid:: [12345](https://app.todoist.com/app/task/12345)]%%",
 				),
 			).toBe(true);
+			expect(parser.hasTodoistLink(lines.withTodoistId)).toBe(true);
+			expect(parser.hasTodoistLink(lines.withTodoistAppUri)).toBe(true);
 			expect(parser.hasTodoistLink(lines.basic)).toBe(false);
+		});
+		it("addTodoistLink appends tid after sync tag when changeDateOrder is disabled", () => {
+			const parser = makeParser({ changeDateOrder: false });
+			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
+			expect(parser.addTodoistLink("- [ ] Task 📅 2027-05-15 #tdsync", link)).toBe(
+				`- [ ] Task 📅 2027-05-15 #tdsync ${link}`,
+			);
+		});
+		it("addTodoistLink does not create a double space when sync tag already has a leading space", () => {
+			const parser = makeParser({ changeDateOrder: false });
+			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
+			expect(parser.addTodoistLink("- [ ] Task #tdsync", link)).toBe(
+				`- [ ] Task #tdsync ${link}`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task#tdsync", link)).toBe(
+				`- [ ] Task #tdsync ${link}`,
+			);
+		});
+		it("addTodoistLink places tid before due date when changeDateOrder is enabled", () => {
+			const parser = makeParser({ changeDateOrder: true });
+			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
+			expect(parser.addTodoistLink("- [ ] Task 📅 2027-05-15 #tdsync", link)).toBe(
+				`- [ ] Task ${link} 📅 2027-05-15 #tdsync`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task 📅2027-05-15 #tdsync", link)).toBe(
+				`- [ ] Task ${link} 📅2027-05-15 #tdsync`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task #tdsync 📅 2027-05-15", link)).toBe(
+				`- [ ] Task #tdsync ${link} 📅 2027-05-15`,
+			);
+		});
+		it("addTodoistLink handles scheduled, start, created, done, cancelled dates and priorities", () => {
+			const parser = makeParser({ changeDateOrder: true });
+			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
+			expect(parser.addTodoistLink("- [ ] Task ⏳ 2027-04-01 #tdsync", link)).toBe(
+				`- [ ] Task ${link} ⏳ 2027-04-01 #tdsync`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task 🛫 2027-03-01 #tdsync", link)).toBe(
+				`- [ ] Task ${link} 🛫 2027-03-01 #tdsync`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task ➕ 2027-01-01 #tdsync", link)).toBe(
+				`- [ ] Task ${link} ➕ 2027-01-01 #tdsync`,
+			);
+			expect(parser.addTodoistLink("- [x] Task ✅ 2027-05-01 #tdsync", link)).toBe(
+				`- [x] Task ${link} ✅ 2027-05-01 #tdsync`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task ❌ 2027-05-01 #tdsync", link)).toBe(
+				`- [ ] Task ${link} ❌ 2027-05-01 #tdsync`,
+			);
+			expect(parser.addTodoistLink("- [ ] Task ⏫ #tdsync", link)).toBe(
+				`- [ ] Task ${link} ⏫ #tdsync`,
+			);
+		});
+		it("addTodoistLink inserts tid only once before the first Tasks signifier", () => {
+			const parser = makeParser({ changeDateOrder: true });
+			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
+			expect(
+				parser.addTodoistLink("- [ ] Task ⏳ 2027-04-01 📅 2027-04-15 #tdsync", link),
+			).toBe(`- [ ] Task ${link} ⏳ 2027-04-01 📅 2027-04-15 #tdsync`);
+		});
+		it("addTodoistLink ignores duration tokens when looking for scheduled dates", () => {
+			const parser = makeParser({ changeDateOrder: true });
+			const link = "%%[tid:: [abc123](https://app.todoist.com/app/task/abc123)]%%";
+			expect(
+				parser.addTodoistLink("- [ ] Task ⏳30min 📅 2027-04-15 #tdsync", link),
+			).toBe(`- [ ] Task ⏳30min ${link} 📅 2027-04-15 #tdsync`);
+			expect(parser.addTodoistLink("- [ ] Task ⏳30min #tdsync", link)).toBe(
+				`- [ ] Task ⏳30min #tdsync ${link}`,
+			);
+		});
+		it("addTodoistLink leaves lines that already have a tid link unchanged", () => {
+			const parser = makeParser({ changeDateOrder: true });
+			const link = "%%[tid:: [new999](https://app.todoist.com/app/task/new999)]%%";
+			const existing =
+				"- [ ] Task %%[tid:: [6cfCcrHfXrFP6q3R](https://app.todoist.com/app/task/6cfCcrHfXrFP6q3R)]%% 📅 2027-04-15 #tdsync";
+			expect(parser.addTodoistLink(existing, link)).toBe(existing);
 		});
 	});
 
