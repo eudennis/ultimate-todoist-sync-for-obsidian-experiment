@@ -10,7 +10,7 @@ This is a fork of [Ultimate Todoist Sync for Obsidian](https://github.com/HeroBl
 
 - **Plugin ID**: `another-simple-todoist-sync`
 - **Plugin name**: Another Simple Todoist Sync
-- **Current version**: 0.8.5
+- **Current version**: 0.8.6
 - **License**: GNU GPLv3
 
 ---
@@ -196,7 +196,7 @@ Modal triggered by the "Import task from Todoist link" command. Flow:
 
 **Date/time formatting in `importTaskModal.ts`**:
 - Todoist REST API v1 returns `due.date` as a full datetime string (e.g. `"2026-05-31T18:00:00"`) when a time is set — the separate `due.datetime` field is a v2 REST API concept
-- `formatTaskLine()` splits on `"T"` to get the date part for `📅YYYY-MM-DD` and passes the full string to `extractTime()` for `⏰HH:MM`
+- `formatTaskLine()` splits on `"T"` to get the date part for `📅YYYY-MM-DD` (or appends ` 📅 YYYY-MM-DD` after `%%[tid::...]%%` when **Obsidian Tasks integration** is enabled) and passes the full string to `extractTime()` for `⏰HH:MM`
 - `extractTime()` uses `Intl.DateTimeFormat` with `due.timezone` for correct timezone conversion; falls back to system local time when `due.timezone` is `null` (floating time)
 
 ---

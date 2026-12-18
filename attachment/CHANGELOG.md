@@ -1,5 +1,16 @@
 ## CHANGELOG
 
+## 2026-12-18
+
+### 0.8.6
+
+- Fixed Obsidian Tasks metadata compatibility when **Obsidian Tasks integration** (`changeDateOrder`) is enabled (issue #68).
+  - `ImportTaskFromTodoistModal.formatTaskLine()` now respects `changeDateOrder` and places the due date **after** `#tdsync %%[tid:: ...]%%` with a space (`📅 YYYY-MM-DD`), while keeping time, priority, and labels before the `tid` comment so Obsidian Tasks' suffix-peeling parser recognizes the date.
+  - Fixed `TaskParser.addTodoistLink()` so the reorder branch actually runs (previously it tested `!this.plugin.taskParser?.hasTodoistLink` instead of calling it), inserts the `tid` comment only once before the first recognized Obsidian Tasks signifier, supports scheduled (`⏳`), start (`🛫`), created (`➕`), done (`✅`), cancelled (`❌`) dates (with or without a space) and priority emojis (`🔺`, `⏫`, `🔼`, `🔽`, `⏬`), and avoids colliding with duration tokens like `⏳30min`.
+  - Updated `TaskParser.hasTodoistLink()` to match alphanumeric Todoist v1 IDs (`[a-zA-Z0-9]+`) as well as legacy numeric IDs, and guarded `addTodoistLink()` against inserting duplicate links.
+  - Fixed `TaskParser.addTodoistLink()`'s fallback branch to avoid inserting a double space before `#tdsync` when the line already has a leading space.
+  - Removed the resolved `test.fail` marker for Obsidian Tasks ordering from `e2e/tests/07-documented-extras.spec.ts` and `e2e/README.md`.
+
 ## 2026-09-30
 
 ### 0.8.5
