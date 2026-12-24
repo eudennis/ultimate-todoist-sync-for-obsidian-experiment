@@ -59,8 +59,8 @@ Create, edit, and delete tasks from within Obsidian.md to your Todoist.
 
 ### Manually
 
-1. Download the latest release of the plugin from the [Releases](https://github.com/eudennis/ultimate-todoist-sync-for-obsidian-experiment/releases) page.
-2. Extract the downloaded zip file and copy the entire folder to your Obsidian plugins directory.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest release on the [Releases](https://github.com/eudennis/ultimate-todoist-sync-for-obsidian-experiment/releases) page (do not download the auto-generated "Source code (zip)", as it does not include the compiled `main.js`).
+2. Copy those three files into `<vault>/.obsidian/plugins/another-simple-todoist-sync/`.
 3. Enable the plugin in the Obsidian settings.
 
 ## Configuration

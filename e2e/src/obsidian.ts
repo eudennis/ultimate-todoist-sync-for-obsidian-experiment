@@ -26,8 +26,43 @@ export interface NoticeRecord {
 	text: string;
 }
 
+interface ObsidianEditorPos {
+	line: number;
+	ch: number;
+}
+
+interface ObsidianEditor {
+	focus(): void;
+	getValue(): string;
+	lastLine(): number;
+	getLine(line: number): string;
+	replaceRange(replacement: string, from: ObsidianEditorPos): void;
+	setCursor(pos: ObsidianEditorPos): void;
+	setSelection(anchor: ObsidianEditorPos, head: ObsidianEditorPos): void;
+}
+
+interface ObsidianApp {
+	plugins: {
+		plugins: Record<string, {
+			settings?: Record<string, unknown>;
+			todoistSync?: unknown;
+		}>;
+	};
+	vault: {
+		getAbstractFileByPath(path: string): unknown;
+		create(path: string, data: string): Promise<unknown>;
+	};
+	workspace: {
+		getLeaf(newLeaf: boolean): { openFile(file: unknown): Promise<void> };
+		activeEditor: {
+			file?: { path: string };
+			editor: ObsidianEditor;
+		};
+	};
+}
+
 type ObsidianWindow = Window & {
-	app: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+	app: ObsidianApp;
 	__e2eNotices: NoticeRecord[];
 };
 
