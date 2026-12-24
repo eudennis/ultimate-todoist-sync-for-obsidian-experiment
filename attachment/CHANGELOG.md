@@ -1,5 +1,13 @@
 ## CHANGELOG
 
+## 2026-12-23
+
+### 0.8.7
+
+- Bumped version to 0.8.7.
+- Replaced `app: any` and its `eslint-disable-line @typescript-eslint/no-explicit-any` directive in `e2e/src/obsidian.ts` with explicit TypeScript interfaces to clear the automated Obsidian Scorecard Risk finding.
+- Updated manual installation instructions in `README.md` to reference downloading `main.js`, `manifest.json`, and `styles.css` directly from GitHub Releases rather than extracting a zip archive.
+
 ## 2026-12-18
 
 ### 0.8.6
