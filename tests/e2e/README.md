@@ -15,8 +15,8 @@ It complements the Vitest unit tests at the repo root (`npm test`). Those check 
 <a id="safety"></a>
 ## Safety: your own vaults and Todoist data
 
-- **Your Obsidian vaults are never opened.** Each test starts Obsidian with `XDG_CONFIG_HOME` pointed at a fresh folder under `e2e/.work/`. That folder's `obsidian.json` lists only one vault, which is generated for the test. The launcher refuses to start if the config dir or vault path resolves to anything outside `e2e/.work/`, or anywhere under `~/.config/obsidian`. The only thing it reads from your real config is an `obsidian-X.Y.Z.asar` app package, which it copies. It never writes there.
-- **Test windows run alongside your own Obsidian.** Each test window is a separate Obsidian instance. Teardown kills only the process group the harness started itself. PIDs are recorded, so if a run is killed hard, the next run reaps the leftovers. Before killing anything, it checks that the process's config dir is inside `e2e/.work/`.
+- **Your Obsidian vaults are never opened.** Each test starts Obsidian with `XDG_CONFIG_HOME` pointed at a fresh folder under `tests/e2e/.work/`. That folder's `obsidian.json` lists only one vault, which is generated for the test. The launcher refuses to start if the config dir or vault path resolves to anything outside `tests/e2e/.work/`, or anywhere under `~/.config/obsidian`. The only thing it reads from your real config is an `obsidian-X.Y.Z.asar` app package, which it copies. It never writes there.
+- **Test windows run alongside your own Obsidian.** Each test window is a separate Obsidian instance. Teardown kills only the process group the harness started itself. PIDs are recorded, so if a run is killed hard, the next run reaps the leftovers. Before killing anything, it checks that the process's config dir is inside `tests/e2e/.work/`.
 - **Only the dedicated Todoist account is touched.** The run refuses to start unless the token's account email equals `TODOIST_E2E_EXPECTED_EMAIL`. Everything the suite creates is named with an `e2e…` prefix and deleted in teardown, even when a test fails. At startup, the suite also deletes every `e2e*` project and label on that account, which clears leftovers from crashed runs. **Never point this at your real Todoist account.**
 
 <a id="setup"></a>
@@ -36,13 +36,13 @@ sudo apt-get install -y xvfb fonts-noto-color-emoji
 
 # 4. Dependencies (plugin build + harness)
 npm ci              # repo root
-npm ci --prefix e2e
+npm ci --prefix tests/e2e
 
 # 5. Credentials
-cp e2e/.env.example e2e/.env   # then fill in the two Todoist values
+cp tests/e2e/.env.example tests/e2e/.env   # then fill in the two Todoist values
 
 # 6. Smoke-check the machine (no Todoist needed)
-cd e2e && xvfb-run -a npm run check:harness
+cd tests/e2e && xvfb-run -a npm run check:harness
 ```
 
 **Todoist account.** Create a separate, free-to-throw-away account and copy its API token from Settings → Integrations → Developer. Todoist→Obsidian sync (Suite 3 and a few Suite 5/7 tests) reads the account's **activity log**, and task durations (`⏳`) and deadlines (`{{…}}`) are Todoist Pro features. By default the account can be on the free plan: the Pro tests are skipped, and free-plan tests check that the plugin warns the user instead. To test the Pro features, upgrade the account and set `E2E_PREMIUM=1`. If the activity log isn't available to the account, those tests fail with an explicit message. The run summary also records whether it was available.
@@ -50,27 +50,27 @@ cd e2e && xvfb-run -a npm run check:harness
 <a id="environment-variables"></a>
 ## Environment variables
 
-Put these in `e2e/.env` (gitignored). Real environment variables take precedence over `.env`.
+Put these in `tests/e2e/.env` (gitignored). Real environment variables take precedence over `.env`.
 
 | Variable | Required | Meaning |
 |---|---|---|
 | `TODOIST_E2E_TOKEN` | yes | API token of the throwaway Todoist account |
 | `TODOIST_E2E_EXPECTED_EMAIL` | yes | That account's email. The run aborts if the token belongs to anyone else |
 | `E2E_PREMIUM` | no | `1`: run the Todoist Pro tests (task duration, deadlines). The run aborts if the account isn't on Pro. Unset: they're skipped, and the free-plan warning tests run instead |
-| `E2E_OBSIDIAN_VERSION` | no | Obsidian version to test, e.g. `1.13.7`. It's downloaded once into `e2e/.cache/`. If unset, the newest `obsidian-*.asar` in `e2e/.cache/` is used, then the newest in `~/.config/obsidian/` (copied, read-only). It must be ≥ the plugin's `minAppVersion` |
+| `E2E_OBSIDIAN_VERSION` | no | Obsidian version to test, e.g. `1.13.7`. It's downloaded once into `tests/e2e/.cache/`. If unset, the newest `obsidian-*.asar` in `tests/e2e/.cache/` is used, then the newest in `~/.config/obsidian/` (copied, read-only). It must be ≥ the plugin's `minAppVersion` |
 | `E2E_OBSIDIAN_ASAR` | no | Explicit path to an `obsidian-X.Y.Z.asar` |
 | `E2E_OBSIDIAN_BIN` | no | Obsidian executable. Default: `/opt/Obsidian/obsidian`, then `which obsidian` |
 | `E2E_SKIP_BUILD` | no | `1`: test the existing `main.js` instead of rebuilding |
-| `E2E_KEEP_WORK` | no | `1`: keep each test's vault under `e2e/.work/` even when it passes. Failed tests' vaults are always kept |
+| `E2E_KEEP_WORK` | no | `1`: keep each test's vault under `tests/e2e/.work/` even when it passes. Failed tests' vaults are always kept |
 | `E2E_RETRIES` | no | Retries per failed test (default 0). A test that passes on retry shows as ⚠️ FLAKY |
-| `E2E_HISTORY_FILE` | no | Where to append the per-run history line. Default: `e2e/results/history.csv` |
+| `E2E_HISTORY_FILE` | no | Where to append the per-run history line. Default: `tests/e2e/results/history.csv` |
 
-The vault path is not configurable on purpose: every test builds its own vault under `e2e/.work/`.
+The vault path is not configurable on purpose: every test builds its own vault under `tests/e2e/.work/`.
 
 <a id="running"></a>
 ## Running
 
-All commands run from `e2e/`. On a desktop session the Obsidian windows appear on screen. Prefix a command with `xvfb-run -a` to keep them off-screen (and on machines without a display).
+All commands run from `tests/e2e/`. On a desktop session the Obsidian windows appear on screen. Prefix a command with `xvfb-run -a` to keep them off-screen (and on machines without a display).
 
 ```bash
 npm run test:e2e                       # full matrix (62 tests; estimated 45–70 min)
@@ -89,7 +89,7 @@ The run exits non-zero if any test fails, times out, or unexpectedly passes (see
 <a id="results"></a>
 ## Reading the results
 
-Every run writes to `e2e/results/<timestamp>-v<plugin version>/`. `e2e/results/latest` points at the newest run.
+Every run writes to `tests/e2e/results/<timestamp>-v<plugin version>/`. `tests/e2e/results/latest` points at the newest run.
 
 | File | What it is |
 |---|---|
@@ -99,7 +99,7 @@ Every run writes to `e2e/results/<timestamp>-v<plugin version>/`. `e2e/results/l
 | `run-info.json` | Versions, binary path, and whether the activity log was available |
 | `artifacts/<test>/` | For a failed test: `failure.png` (screenshot), `obsidian-console.log` (the Obsidian dev console with the plugin's Debug mode on), `evidence.json` (the last Todoist response or note content the assertion saw), `todoist-state.json` (tasks in the test's projects plus the last API requests), `vault-notes.json`, `plugin-settings.json` (token removed), `notices.json` |
 
-`e2e/results/history.csv` gets one line per run: date, plugin version, Obsidian version, commit, pass/fail/known-gap/flaky/skip counts, and duration. Use it to spot a feature that started flaking across releases.
+`tests/e2e/results/history.csv` gets one line per run: date, plugin version, Obsidian version, commit, pass/fail/known-gap/flaky/skip counts, and duration. Use it to spot a feature that started flaking across releases.
 
 Status legend: ✅ PASS · ❌ FAIL · ⏱️ TIMEOUT · ⚠️ FLAKY (passed on retry) · ⏭️ SKIP · 🟡 KNOWN GAP · ❗ UNEXPECTED PASS.
 

@@ -13,5 +13,5 @@
 		"skipLibCheck": true
 	},
 	"include": ["src/**/*.ts", "main.ts", "tests/**/*.ts"],
-	"exclude": ["node_modules"]
+	"exclude": ["node_modules", "tests/e2e"]
 }

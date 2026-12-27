@@ -18,6 +18,7 @@ export default defineConfig({
 		clearMocks: true,
 		setupFiles: ["./tests/setup.ts"],
 		include: ["tests/**/*.test.ts"],
+		exclude: ["**/node_modules/**", "tests/e2e/**"],
 		coverage: {
 			provider: "v8",
 			include: [

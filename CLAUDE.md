@@ -10,7 +10,7 @@ This is a fork of [Ultimate Todoist Sync for Obsidian](https://github.com/HeroBl
 
 - **Plugin ID**: `another-simple-todoist-sync`
 - **Plugin name**: Another Simple Todoist Sync
-- **Current version**: 0.8.7
+- **Current version**: 0.8.8
 - **License**: GNU GPLv3
 
 ---
@@ -51,7 +51,7 @@ tests/                   # Vitest unit tests (see "Testing")
   helpers/mockPlugin.ts  # createMockPlugin / createMockApp factories
   setup.ts               # Forces TZ=UTC for deterministic date/time tests
   *.test.ts              # One suite per covered module
-e2e/                     # End-to-end suite: real Obsidian + real Todoist (own package.json; see e2e/README.md)
+  e2e/                   # End-to-end suite: real Obsidian + real Todoist (own package.json; see tests/e2e/README.md)
 vitest.config.ts         # Vitest config (runtime module aliases → mocks, coverage)
 tsconfig.test.json       # TypeScript config for type-checking the tests
 attachment/
@@ -255,19 +255,19 @@ Run with `npm test` (`vitest run`), `npm run test:watch`, or `npm run test:cover
 
 When adding a parsing/cache/import/API feature, add or update the matching `tests/*.test.ts` suite.
 
-### End-to-end tests (`e2e/`)
+### End-to-end tests (`tests/e2e/`)
 
-A separate Playwright package that launches **real Obsidian** (attached over CDP) against an isolated, generated vault and asserts against the **real Todoist API** using a dedicated throwaway account — no mocks. Full docs: `e2e/README.md`.
+A separate Playwright package that launches **real Obsidian** (attached over CDP) against an isolated, generated vault and asserts against the **real Todoist API** using a dedicated throwaway account — no mocks. Full docs: `tests/e2e/README.md`.
 
-- Run from `e2e/`: `npm run test:smoke` (`@smoke` subset), `npm run test:e2e` (full matrix), `npm run check:harness` (UI automation self-test, no Todoist). Prefix with `xvfb-run -a` on headless machines.
-- Needs `TODOIST_E2E_TOKEN` + `TODOIST_E2E_EXPECTED_EMAIL` (in `e2e/.env`); the run refuses any other account and deletes all `e2e*` projects/labels on it.
+- Run from `tests/e2e/`: `npm run test:smoke` (`@smoke` subset), `npm run test:e2e` (full matrix), `npm run check:harness` (UI automation self-test, no Todoist). Prefix with `xvfb-run -a` on headless machines.
+- Needs `TODOIST_E2E_TOKEN` + `TODOIST_E2E_EXPECTED_EMAIL` (in `tests/e2e/.env`); the run refuses any other account and deletes all `e2e*` projects/labels on it.
 - Todoist Pro features (duration, deadlines) are tested only with `E2E_PREMIUM=1` (the account must be on Pro); by default they're skipped and free-plan tests assert the plugin's "requires a Todoist Pro plan" warning instead.
-- Each run writes `e2e/results/<timestamp>-v<version>/summary.md` (+ HTML/JSON reports, failure artifacts) and appends to `history.csv`.
+- Each run writes `tests/e2e/results/<timestamp>-v<version>/summary.md` (+ HTML/JSON reports, failure artifacts) and appends to `history.csv`.
 - Unimplemented behaviour is written as `test.fail(...)` ("known gap"); if one starts passing the run fails with UNEXPECTED PASS — remove the marker.
 - Local only: there is deliberately no CI workflow for it — whoever develops the plugin runs it on their own machine.
-- `e2e/` is excluded from the root `tsconfig.json` and ESLint; it type-checks with `npm run typecheck --prefix e2e`.
+- `tests/e2e/` is excluded from the root `tsconfig.json`, `tsconfig.test.json`, Vitest, and ESLint; it type-checks with `npm run typecheck --prefix tests/e2e`.
 
-When changing user-visible sync behaviour, add or update the matching `e2e/tests/*.spec.ts` test (and flip a `test.fail` marker if you implement a known gap).
+When changing user-visible sync behaviour, add or update the matching `tests/e2e/tests/*.spec.ts` test (and flip a `test.fail` marker if you implement a known gap).
 
 ### Manual testing in Obsidian
 

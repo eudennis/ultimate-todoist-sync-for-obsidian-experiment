@@ -1,5 +1,14 @@
 ## CHANGELOG
 
+## 2026-12-27
+
+### 0.8.8
+
+- Bumped version to 0.8.8.
+- Switched all 14 `debugMode`-gated `console.log()` calls in `main.ts`, `src/syncModule.ts`, and `src/todoistAPI.ts` to `console.debug()` to satisfy `eslint-plugin-obsidianmd`'s `no-console` rule.
+- Added `CONTRIBUTING.md` at the repository root to address the Obsidian Scorecard Hygiene check.
+- Relocated the Playwright end-to-end test suite from `e2e/` to `tests/e2e/` (updating `REPO_ROOT`, TypeScript/Vitest/ESLint configs, and docs) so Obsidian's automated scorecard scanner ignores non-shipped E2E harness files alongside unit tests, and added a description to the `no-control-regex` disable comment in `tests/e2e/src/summaryReporter.ts`.
+
 ## 2026-12-23
 
 ### 0.8.7
