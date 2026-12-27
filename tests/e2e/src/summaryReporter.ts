@@ -180,7 +180,7 @@ function toRow(test: TestCase, results: TestResult[], runDir: string): Row {
 
 function firstLine(message?: string) {
 	if (!message) return undefined;
-	// eslint-disable-next-line no-control-regex
+	// eslint-disable-next-line no-control-regex -- strip ANSI escape codes
 	const clean = message.replace(/\u001b\[[0-9;]*m/g, "").split("\n").find((l) => l.trim()) ?? "";
 	return clean.length > 200 ? `${clean.slice(0, 200)}…` : clean;
 }

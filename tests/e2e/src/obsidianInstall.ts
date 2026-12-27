@@ -63,15 +63,15 @@ function resolveBinary(): string {
 		// Resolve the path only — never execute the binary outside the isolated launcher.
 		return fs.realpathSync(execFileSync("which", ["obsidian"], { encoding: "utf8" }).trim());
 	} catch {
-		throw new Error("Obsidian not found. Install the .deb (see e2e/README.md) or set E2E_OBSIDIAN_BIN.");
+		throw new Error("Obsidian not found. Install the .deb (see tests/e2e/README.md) or set E2E_OBSIDIAN_BIN.");
 	}
 }
 
 /**
  * Picks the Obsidian app package, in priority order:
  *   1. E2E_OBSIDIAN_ASAR — an explicit file
- *   2. E2E_OBSIDIAN_VERSION — downloaded from GitHub releases into e2e/.cache
- *   3. newest asar already in e2e/.cache
+ *   2. E2E_OBSIDIAN_VERSION — downloaded from GitHub releases into tests/e2e/.cache
+ *   3. newest asar already in tests/e2e/.cache
  *   4. newest asar in the real ~/.config/obsidian (copied, read-only)
  */
 export async function resolveObsidian(): Promise<ObsidianInstall> {

@@ -2,10 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-// Loads e2e/.env (gitignored) once, without overriding variables already set
+// Loads tests/e2e/.env (gitignored) once, without overriding variables already set
 // in the environment.
 export const E2E_ROOT = path.resolve(__dirname, "..");
-export const REPO_ROOT = path.resolve(E2E_ROOT, "..");
+export const REPO_ROOT = path.resolve(E2E_ROOT, "..", "..");
 
 const envFile = path.join(E2E_ROOT, ".env");
 if (fs.existsSync(envFile)) {
@@ -42,7 +42,7 @@ export const CACHE_DIR = path.join(E2E_ROOT, ".cache");
 export function requireEnv(name: string): string {
 	const value = process.env[name];
 	if (!value) {
-		throw new Error(`Missing required environment variable ${name}. See e2e/README.md → "Environment variables".`);
+		throw new Error(`Missing required environment variable ${name}. See tests/e2e/README.md → "Environment variables".`);
 	}
 	return value;
 }

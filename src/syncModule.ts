@@ -100,7 +100,7 @@ export class TodoistSync {
 		);
 
 		if (this.plugin.settings.debugMode && missingTaskIds.length > 0) {
-			console.log(
+			console.debug(
 				`deletedTaskCheck: task id(s) [${missingTaskIds.join(", ")}] not found in ${filepath}, deleting from Todoist`,
 			);
 		}
@@ -113,7 +113,7 @@ export class TodoistSync {
 
 					if (response) {
 						if (this.plugin.settings.debugMode) {
-							console.log(
+							console.debug(
 								`deletedTaskCheck: task ${taskId} deleted from Todoist (missing from ${filepath})`,
 							);
 						}
@@ -216,7 +216,7 @@ export class TodoistSync {
 				}
 				newTask.path = filepath;
 				if (this.plugin.settings.debugMode) {
-					console.log(
+					console.debug(
 						`lineContentNewTaskCheck: created task ${todoist_id} "${newTask.content}" in ${filepath} on line ${line}`,
 					);
 				}
@@ -388,7 +388,7 @@ export class TodoistSync {
 					}
 
 					if (this.plugin.settings.debugMode) {
-						console.log(
+						console.debug(
 							`fullTextNewTaskCheck: created task ${todoist_id} "${newTask.content}" in ${filepath} on line ${i}`,
 						);
 					}
@@ -748,7 +748,7 @@ export class TodoistSync {
 						sectionChanged ||
 						deadlineChanged)
 				) {
-					console.log(
+					console.debug(
 						"Task change status: task id:",
 						lineTask.id,
 						" on line:",
@@ -791,7 +791,7 @@ export class TodoistSync {
 					}
 
 					if (this.plugin.settings.debugMode) {
-						console.log(
+						console.debug(
 							"The updates to be sent to Todoist and Cache are:",
 							updatedContent,
 						);
@@ -877,7 +877,7 @@ export class TodoistSync {
 
 					if (lineTask_todoist_id !== null) {
 						if (this.plugin.settings.debugMode) {
-							console.log(`Sent a Notice with the message: ${message}`);
+							console.debug(`Sent a Notice with the message: ${message}`);
 						}
 						new Notice(message);
 					}
@@ -955,7 +955,7 @@ export class TodoistSync {
 			this.plugin.cacheOperation?.closeTaskToCacheByID(taskId);
 			await this.plugin.saveSettings();
 			if (this.plugin.settings.debugMode) {
-				console.log(`closeTask: task ${taskId} marked completed`);
+				console.debug(`closeTask: task ${taskId} marked completed`);
 			}
 			new Notice(`Task ${taskId} is closed.`);
 		} catch (error) {
@@ -972,7 +972,7 @@ export class TodoistSync {
 			this.plugin.cacheOperation?.reopenTaskToCacheByID(taskId);
 			await this.plugin.saveSettings();
 			if (this.plugin.settings.debugMode) {
-				console.log(`reopenTask: task ${taskId} marked incomplete`);
+				console.debug(`reopenTask: task ${taskId} marked incomplete`);
 			}
 			new Notice(`Task ${taskId} is reopened.`);
 		} catch (error) {
@@ -995,7 +995,7 @@ export class TodoistSync {
 
 				if (response) {
 					if (this.plugin.settings.debugMode) {
-						console.log(`Task ${taskId} was deleted.`);
+						console.debug(`Task ${taskId} was deleted.`);
 					}
 					new Notice(`Task ${taskId} was deleted.`);
 					deletedTaskIds.push(taskId); // Add the deleted task ID to the array
